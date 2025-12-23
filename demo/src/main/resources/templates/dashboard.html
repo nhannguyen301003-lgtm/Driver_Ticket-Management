@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Hệ thống quản lý vận tải</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', sans-serif; }
+        .sidebar { background-color: #2c3e50; min-height: 100vh; color: white; position: fixed; width: 250px; z-index: 100;}
+        .sidebar .nav-link { color: #bdc3c7; padding: 15px 20px; transition: 0.3s; }
+        .sidebar .nav-link.active { background-color: #34495e; color: white; border-left: 4px solid #27ae60; }
+        .main-content { margin-left: 250px; padding: 30px; }
+        
+        /* Dashboard Cards */
+        .stat-card { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: none; height: 100%; }
+        .stat-card .card-title { font-size: 0.9rem; color: #7f8c8d; font-weight: 600; }
+        .stat-card .card-value { font-size: 1.6rem; font-weight: 700; color: #2c3e50; margin-top: 5px; }
+
+        /* Tables */
+        .table-container { background: white; border-radius: 15px; padding: 20px; margin-top: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .custom-thead { background-color: #9ac2f4 !important; }
+        .custom-thead th { border: none; color: #2c3e50; font-weight: 700; padding: 12px; }
+        
+        /* Badge Trạng thái đồng bộ trang Index */
+        .badge { padding: 8px 12px; border-radius: 6px; font-weight: 600; font-size: 0.75rem; min-width: 85px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="p-4 text-center border-bottom border-secondary mb-3"><h5 class="fw-bold">DRIVE & TICKET</h5></div>
+        <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link active" th:href="@{/dashboard}"><i class="fas fa-th-large me-2"></i> Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/home}"><i class="fas fa-user-circle me-2"></i> Driver Management</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/tickets/new}"><i class="fas fa-ticket-alt me-2"></i> Tickets Management</a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <h3 class="fw-bold mb-4">Hệ thống quản lý vận tải</h3>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="card-title">Tổng doanh thu</div>
+                    <div class="card-value" th:text="${revenue}">0đ</div>
+                    <div class="text-success small mt-2"><i class="fas fa-arrow-up"></i> +5.26% <span class="text-muted">tháng này</span></div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="card-title">Tuyến đang hoạt động</div>
+                    <div class="card-value" th:text="${activeRoutes} + '/7'">4/7</div>
+                    <div class="text-muted small mt-2">Dữ liệu chuyến đi</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="card-title">Vé đã bán</div>
+                    <div class="card-value" th:text="${ticketCount}">50</div>
+                    <div class="text-success small mt-2"><i class="fas fa-arrow-up"></i> +4.17%</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="card-title">Tài xế đang hoạt động</div>
+                    <div class="card-value" th:text="${activeDrivers} + '/' + ${totalDrivers}">7/11</div>
+                    <div class="text-muted small mt-2">Trạng thái thực tế</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <h5 class="fw-bold mb-3"><i class="fas fa-users me-2"></i> Danh sách tài xế</h5>
+            <table class="table table-hover align-middle">
+                <thead class="custom-thead">
+                    <tr>
+                        <th>ID</th><th>Họ tên</th><th>Số điện thoại</th><th>Bằng lái</th><th>Trạng thái</th><th>Chuyến xe</th><th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="d : ${drivers}">
+                        <td th:text="${d.driverId}" class="fw-bold"></td>
+                        <td th:text="${d.driverName}"></td>
+                        <td th:text="${d.numberPhone}"></td>
+                        <td th:text="${d.licenseType}"></td>
+                        <td>
+                            <span th:class="${d.status == 'Sẵn sàng' ? 'badge bg-success' : (d.status == 'Đang chạy' ? 'badge bg-warning text-dark' : 'badge bg-secondary')}" 
+                                  th:text="${d.status}"></span>
+                        </td>
+                        <td th:text="${d.currentTrip}"></td>
+                        <td>
+                            <a th:href="@{'/delete/' + ${d.driverId}}" class="text-danger" onclick="return confirm('Xác nhận xóa tài xế?')"><i class="fas fa-trash-alt"></i></a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-container">
+            <h5 class="fw-bold mb-3"><i class="fas fa-route me-2"></i> Chuyến xe hiện tại</h5>
+            <table class="table align-middle">
+                <thead class="custom-thead">
+                    <tr>
+                        <th>Tuyến đường</th><th>Giá vé</th><th>Tài xế</th><th>Ngày/Giờ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="t : ${tickets}">
+                        <td th:text="${t.startLocation} + ' - ' + ${t.endLocation}" class="fw-bold"></td>
+                        <td th:text="${#numbers.formatDecimal(t.price, 0, 'COMMA', 0, 'POINT')} + 'đ'" class="text-primary fw-bold"></td>
+                        <td th:text="${t.driver.driverName}"></td>
+                        <td th:text="${t.startDate} + ' ' + ${t.startTime}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
